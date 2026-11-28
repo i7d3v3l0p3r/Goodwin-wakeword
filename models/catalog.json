@@ -131,7 +131,7 @@
     "format": "tflite",
     "quantization": "int8",
     "sample_rate_hz": 16000,
-    "score_threshold": 0.58203125,
+    "score_threshold": 0.578125,
     "goodwin_compatible": false
   }
 ]

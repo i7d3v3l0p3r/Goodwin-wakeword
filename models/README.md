@@ -51,16 +51,21 @@ Goodwin's default ONNX threshold of 0.575 yielded zero Standard hits on both off
 
 ## «Игорь»
 
-The corpus contains 30,018 clips, including speech from 37 local voices or voice variants and 691 OpenRouter voice groups. Six Wikimedia Commons recordings were used in training. The Micro model was distilled from Standard. INT8 quantization used training audio. Thresholds were selected on validation. Both ONNX thresholds correspond to 50% sensitivity in Goodwin. The INT8 model requires the LiveKit Micro TFLite runtime.
+The original corpus contains 30,018 clips, including speech from 37 local voices or voice variants and 691 OpenRouter voice groups. Six Wikimedia Commons recordings were used in training. The Micro model was distilled from Standard. Both ONNX thresholds correspond to 50% sensitivity in Goodwin. The INT8 model requires the LiveKit Micro TFLite runtime.
 
-The human test uses original recordings from Golos, Common Voice and Russian LibriSpeech. The same 124 positives and 66 near misses were streamed through all three models at 16 kHz. The full test also includes synthetic speech, backgrounds and acoustic variants.
+For v0.4.1, Micro was fine-tuned from the v0.4.0 checkpoint using three additional isolated «Игорь» recordings. INT8 was exported again using training audio for quantization and validation audio to select its threshold. Three isolated «Игорь» recordings and 12 isolated «Егор» recordings from HowToPronounce were held out by contributor. Clips were screened for agreement with Whisper, which may favor clearer pronunciations. [«Игорь» recordings](https://www.howtopronounce.com/russian/игорь) · [«Егор» recordings](https://www.howtopronounce.com/russian/егор)
 
-| Model | Threshold | Human «Игорь» hits / 124 | Human «Егор» false alarm clips / 66 | Full test hits / 1,158 | Full test false alarm clips / 1,200 |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| [Standard ONNX](igor-standard.onnx) | 0.575 | 84 | 0 | 1040 | 15 |
-| [Micro ONNX](igor-micro.onnx) | 0.575 | 35 | 0 | 656 | 7 |
-| [Micro INT8 TFLite](igor-micro-int8.tflite) | 0.58203125 | 23 | 0 | 499 | 6 |
+The original human test contains 124 positives and 66 «Егор» negatives from Golos, Common Voice and Russian LibriSpeech. The full original test also includes synthetic speech, backgrounds and acoustic variants. Each version ran on the same 16 kHz audio.
 
-Two human recordings in the positive set contain only the name. Standard detected 1/2, Micro 2/2 and INT8 2/2. These offline measurements use ONNX Runtime and LiteRT on a computer. For each ONNX model, Goodwin’s Rust runtime agreed on every frame decision in a 24-clip sample at the published threshold. See the [training guide](../docs/training.md) for the training and export commands.
+| Model | Threshold | New isolated «Игорь» hits / 3 | New isolated «Егор» false alarms / 12 | Original human «Игорь» hits / 124 | Original human «Егор» false alarms / 66 | Full original test hits / 1,158 | Full original test false alarms / 1,200 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| [Micro ONNX v0.4.0](https://github.com/i7d3v3l0p3r/Goodwin-wakeword/releases/tag/v0.4.0) | 0.575 | 1 | 0 | 35 | 0 | 656 | 7 |
+| [Micro ONNX v0.4.1](igor-micro.onnx) | 0.575 | 3 | 0 | 39 | 0 | 751 | 9 |
+| Micro INT8 TFLite v0.4.0 | 0.58203125 | 2 | 0 | 23 | 0 | 499 | 6 |
+| [Micro INT8 TFLite v0.4.1](igor-micro-int8.tflite) | 0.578125 | 3 | 0 | 30 | 0 | 651 | 6 |
+
+Both Micro versions detected the two isolated «Игорь» recordings in the original human set. The five isolated positives give a limited estimate of performance. [Standard ONNX](igor-standard.onnx) scored 84/124 on the original human positives and 0/66 false alarms at 0.575. On the full original test it scored 1,040/1,158 with 15/1,200 false alarms.
+
+These offline measurements use ONNX Runtime and LiteRT on a computer. Goodwin’s Rust Micro runtime was also checked on all 15 new held-out clips. See the [training guide](../docs/training.md) for the base training and export commands.
 
 The [model catalog](catalog.json) lists the LiveKit models and their runtimes. The release also includes the ESPHome files. See the model [license](LICENSE) and [notice](NOTICE) for attribution and terms.
