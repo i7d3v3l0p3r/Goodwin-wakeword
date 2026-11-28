@@ -12,7 +12,7 @@ Use `source .venv/bin/activate` on Linux. Set `OPENROUTER_API_KEY` in the enviro
 
 ## Choose a phrase
 
-Use [goodwin.json](../profiles/goodwin.json), [egor.json](../profiles/egor.json), or [artem.json](../profiles/artem.json). To add a wake word, copy one of these profiles and edit the fields.
+Use [goodwin.json](../profiles/goodwin.json), [egor.json](../profiles/egor.json), [artem.json](../profiles/artem.json), or [igor.json](../profiles/igor.json). To add a wake word, copy one of these profiles and edit the fields.
 
 - `phrase` is the display and training text. `aliases` are lowercase spellings that the local transcriber can return for that phrase. Use `е` in aliases because the transcriber normalizer folds `ё` to `е`.
 - `probe` contains the phrase in a short request. `probe_words` are the other words that verify intelligible Russian speech.
@@ -64,3 +64,13 @@ The following rows show the shape of an annotated positive and a near miss. Fill
 ```
 
 An existing corpus can be copied under `datasets/` and used directly. Keep its manifest and all WAV paths together. For an expanded corpus whose manifest contains `../` paths, preserve the parent directory structure as well.
+
+## Generate microphone and room variants
+
+After assigning speakers and background recordings to splits, provide a source manifest with at least one noise recording per split. The «Игорь» run kept the originals, added 16 variants per human training utterance, two per synthetic training utterance and one per validation or test utterance.
+
+```powershell
+python scripts/wakeword_augment.py datasets/igor/originals.jsonl datasets/igor/manifest.jsonl --human-train-variants 16
+```
+
+Each variant combines a tempo and pitch change, simulated room reflections, recorded background audio, colored microphone noise, a band-pass filter, and soft saturation. Its manifest row records the parent ID, background ID, offset, speed, gain, filter cutoffs, room decay, and mixing SNR. The seed controls the combinations. The generator draws backgrounds from the utterance's split and adjusts the wake-word timestamps for the speed change and leading silence. When reporting results, count original recordings separately from their processed variants.

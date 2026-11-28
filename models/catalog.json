@@ -96,5 +96,42 @@
     "sample_rate_hz": 16000,
     "score_threshold": 0.46484375,
     "goodwin_compatible": false
+  },
+  {
+    "id": "igor-standard",
+    "filename": "igor-standard.onnx",
+    "wake_word": "Игорь",
+    "language": "ru",
+    "runtime": "livekit-v2-standard-onnx",
+    "tier": "standard",
+    "format": "onnx",
+    "sample_rate_hz": 16000,
+    "score_threshold": 0.575,
+    "goodwin_compatible": true
+  },
+  {
+    "id": "igor-micro",
+    "filename": "igor-micro.onnx",
+    "wake_word": "Игорь",
+    "language": "ru",
+    "runtime": "livekit-v2-micro-onnx",
+    "tier": "micro",
+    "format": "onnx",
+    "sample_rate_hz": 16000,
+    "score_threshold": 0.575,
+    "goodwin_compatible": true
+  },
+  {
+    "id": "igor-micro-int8",
+    "filename": "igor-micro-int8.tflite",
+    "wake_word": "Игорь",
+    "language": "ru",
+    "runtime": "livekit-v2-micro-tflite",
+    "tier": "micro",
+    "format": "tflite",
+    "quantization": "int8",
+    "sample_rate_hz": 16000,
+    "score_threshold": 0.58203125,
+    "goodwin_compatible": false
   }
 ]

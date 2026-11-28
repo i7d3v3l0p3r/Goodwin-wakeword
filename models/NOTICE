@@ -24,3 +24,23 @@ microWakeWord toolkit (https://github.com/kahrendt/microWakeWord). Its training
 corpus uses Russian synthetic speech generated through OpenRouter and background
 audio from MUSAN and FLEURS, attributed above. The Goodwin microWakeWord weights
 are distributed under the Apache License, Version 2.0. See LICENSE.
+
+The Igor detectors use the LiveKit Standard and Micro encoders, OpenRouter TTS, Silero V4,
+Piper and Russian Microsoft Windows voices. Training backgrounds are from
+MUSAN and FLEURS. Human speech used for training includes the following
+Wikimedia Commons recordings, converted to 16 kHz mono and acoustically augmented.
+
+VolodyA! V Anarhist, Igor' Mironovich Gubyerman (Free Art License)
+https://commons.wikimedia.org/wiki/File:Igor%27_Mironovich_Gubyerman.ru.vorb.oga
+https://artlibre.org/licence/lal/en/
+Tema Timonin, Ru-Igor Sikorsky (CC BY-SA 3.0)
+https://commons.wikimedia.org/wiki/File:Ru-Igor_Sikorsky.ogg
+https://creativecommons.org/licenses/by-sa/3.0/
+KateRysh, Ru-Igor Yevgenyevich Tamm (CC BY-SA 4.0)
+https://commons.wikimedia.org/wiki/File:Ru-Igor_Yevgenyevich_Tamm.ogg
+Revolynka, Ru-Igor-Andreev (CC BY-SA 4.0)
+https://commons.wikimedia.org/wiki/File:Ru-Igor-Andreev.ogg
+https://creativecommons.org/licenses/by-sa/4.0/
+Revolynka, Ru-Knyaz Igor and Ru-Igor-Feodorovich-Stravinsky (public domain)
+https://commons.wikimedia.org/wiki/File:Ru-Knyaz_Igor.ogg
+https://commons.wikimedia.org/wiki/File:Ru-Igor-Feodorovich-Stravinsky.ogg

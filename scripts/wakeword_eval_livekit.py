@@ -176,6 +176,9 @@ def write_test(rows: list[dict], threshold: float, path: Path) -> dict:
 
 
 def run(args: argparse.Namespace) -> None:
+    threshold = getattr(args, "score_threshold", THRESHOLD)
+    if not 0 < threshold < 1:
+        raise ValueError("The score threshold must be between zero and one")
     if args.tier == "micro" and find_spec("onnxsim") is None:
         raise RuntimeError("Install onnxsim to fold the Micro ONNX padding for the Goodwin runtime")
     det, selection, phrase = export_checkpoint(args)
@@ -192,21 +195,23 @@ def run(args: argparse.Namespace) -> None:
     raw_threshold = operating["threshold"]
     logit = float(np.log(raw_threshold / (1 - raw_threshold)) * CALIBRATION_SWEEP_TEMPERATURE)
     output_temperature = 4.0 if args.tier == "micro" else 2.0
+    # Make the validation-selected boundary map to the runtime's operating threshold.
+    logit -= output_temperature * math.log(threshold / (1 - threshold))
     calibrated = calibrate(det, logit, temperature=output_temperature)
     if args.tier == "micro":
         model = export_micro(calibrated, args.out, args.name, tflite=False)["onnx"]
     else:
         model = export_streaming(calibrated, args.out / f"{args.name}.onnx",
-                                 metadata={**metadata, "threshold": str(THRESHOLD)})
+                                 metadata={**metadata, "threshold": str(threshold)})
     validated = score_streaming(model, validation, args.out / "validation_scores.jsonl", args.tier)
-    validation_result = summarize(validated, THRESHOLD)
+    validation_result = summarize(validated, threshold)
     if validation_result["false_alarm_clips"] > budget:
         raise ValueError("Exported model exceeded the validation false-alarm budget")
     # Freeze the operating point before loading or scoring the held-out split.
     calibration = {
         "selected_step": selection["step"], "sweep_probability_threshold": raw_threshold,
         "sweep_temperature": CALIBRATION_SWEEP_TEMPERATURE,
-        "calibration_logit": logit, "score_threshold": THRESHOLD, "debounce_s": DEBOUNCE_S,
+        "calibration_logit": logit, "score_threshold": threshold, "debounce_s": DEBOUNCE_S,
         "tier": args.tier, "phrase": phrase, "output_temperature": output_temperature,
         "validation_dataset": args.dataset.as_posix(),
         "validation_false_clip_budget": budget, "validation": validation_result,
@@ -214,7 +219,7 @@ def run(args: argparse.Namespace) -> None:
     (args.out / "calibration.json").write_text(json.dumps(calibration, indent=2) + "\n", encoding="utf-8")
     test_dataset = args.test_dataset or args.dataset
     test = score_streaming(model, clips_for(test_dataset, "test"), args.out / "test_scores.jsonl", args.tier)
-    result = write_test(test, THRESHOLD, args.out / "test_predictions.csv")
+    result = write_test(test, threshold, args.out / "test_predictions.csv")
     comparison = (
         {"test_at_goodwin_default_threshold": summarize(test, GOODWIN_DEFAULT_THRESHOLD)}
         if args.tier == "standard" else {}
@@ -233,4 +238,6 @@ if __name__ == "__main__":
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--name", default="goodwin", help="File stem for the exported model")
     parser.add_argument("--tier", choices=("standard", "micro"), default="standard")
+    parser.add_argument("--score-threshold", type=float, default=THRESHOLD,
+                        help="Map the validation operating point to this exported score")
     run(parser.parse_args())

@@ -183,6 +183,11 @@ def train(args: argparse.Namespace) -> None:
     sets, noise, pools = local_training_data(adjusted)
     labels = np.array([clip.positive for clip in val_clips])
     detector = load_pretrained(args.tier).bake(args.phrase).eval()
+    if args.init_checkpoint:
+        initial = torch.load(args.init_checkpoint, map_location="cpu", weights_only=True)
+        if initial.get("phrase", PHRASE) != args.phrase:
+            raise ValueError("Initial checkpoint uses a different wake phrase")
+        detector.load_state_dict(initial["state"])
     micro = args.tier == "micro"
     teacher = None
     teacher_step = None
@@ -211,6 +216,7 @@ def train(args: argparse.Namespace) -> None:
         "livekit_version": "2.1.3", "torch_version": torch.__version__, "device": "cpu",
         "phrase": args.phrase, "seed": cfg.seed, "steps": cfg.steps, "threads": args.threads, "batch": 32,
         "tier": args.tier, "teacher_checkpoint_step": teacher_step,
+        "initial_checkpoint": str(args.init_checkpoint) if args.init_checkpoint else None,
         "training_loss": "weighted_frame_bce_plus_distillation" if micro else "weighted_frame_bce",
         "fine_tuned_top_blocks": cfg.ft_top_blocks, "checkpoint_every": args.checkpoint_every,
         "train_clips": len(train_clips), "validation_clips": len(val_clips),
@@ -274,6 +280,7 @@ if __name__ == "__main__":
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--tier", choices=("standard", "micro"), default="standard")
     parser.add_argument("--teacher", type=Path)
+    parser.add_argument("--init-checkpoint", type=Path, help="Start fine-tuning from a checkpoint for the same tier and phrase")
     parser.add_argument("--party-probability", type=float)
     parser.add_argument("--distillation-weight", type=float)
     parser.add_argument("--near-miss-count", type=int, choices=range(1, 18), default=8, metavar="N")

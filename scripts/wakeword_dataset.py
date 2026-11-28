@@ -317,7 +317,7 @@ class Synthesis:
             payload["voice"] = voice["voice"]
         if voice["routes"] and not voice["model"].endswith(":free"):
             payload["provider"] = {"only": voice["routes"]}
-        if voice["family"] == "bytedance-seed":
+        if voice["model"] == "bytedance-seed/seed-audio-1-0":
             payload["input"] = f'Произнеси ровно одну короткую фразу по-русски: «{text}». Без других слов и звуков.'
         if voice["instructions"] and voice["family"] == "google":
             payload["instructions"] = "Read the text verbatim in natural Russian. Do not add any words or sounds."

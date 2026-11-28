@@ -49,4 +49,18 @@ The original test includes 11 Common Voice recordings and 98 synthetic positives
 
 Goodwin's default ONNX threshold of 0.575 yielded zero Standard hits on both offline tests. Goodwin's ONNX sensitivity of about 64% corresponds to the operating threshold of 0.50. The 451,032-byte INT8 model requires a Goodwin build with the Micro TFLite runtime.
 
+## «Игорь»
+
+The corpus contains 30,018 clips, including speech from 37 local voices or voice variants and 691 OpenRouter voice groups. Six Wikimedia Commons recordings were used in training. The Micro model was distilled from Standard. INT8 quantization used training audio. Thresholds were selected on validation. Both ONNX thresholds correspond to 50% sensitivity in Goodwin. The INT8 model requires the LiveKit Micro TFLite runtime.
+
+The human test uses original recordings from Golos, Common Voice and Russian LibriSpeech. The same 124 positives and 66 near misses were streamed through all three models at 16 kHz. The full test also includes synthetic speech, backgrounds and acoustic variants.
+
+| Model | Threshold | Human «Игорь» hits / 124 | Human «Егор» false alarm clips / 66 | Full test hits / 1,158 | Full test false alarm clips / 1,200 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [Standard ONNX](igor-standard.onnx) | 0.575 | 84 | 0 | 1040 | 15 |
+| [Micro ONNX](igor-micro.onnx) | 0.575 | 35 | 0 | 656 | 7 |
+| [Micro INT8 TFLite](igor-micro-int8.tflite) | 0.58203125 | 23 | 0 | 499 | 6 |
+
+Two human recordings in the positive set contain only the name. Standard detected 1/2, Micro 2/2 and INT8 2/2. These offline measurements use ONNX Runtime and LiteRT on a computer. For each ONNX model, Goodwin’s Rust runtime agreed on every frame decision in a 24-clip sample at the published threshold. See the [training guide](../docs/training.md) for the training and export commands.
+
 The [model catalog](catalog.json) lists the LiveKit models and their runtimes. The release also includes the ESPHome files. See the model [license](LICENSE) and [notice](NOTICE) for attribution and terms.

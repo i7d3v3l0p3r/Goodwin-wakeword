@@ -42,6 +42,30 @@ The calibrated ONNX files are `$standard/goodwin.onnx` and `$micro/goodwin_micro
 
 For a different wake phrase, set `--phrase` in training and use `--name` in evaluation to choose the export filename. Use separate run directories for different variants. A dedicated test corpus can be passed with `--test-dataset`.
 
+### «Игорь» Standard, Micro and INT8
+
+Use the augmented manifest in `datasets/igor`. The export maps the validation-selected boundary to 0.575, the Goodwin ONNX threshold at 50% sensitivity.
+
+```powershell
+python scripts/wakeword_train_livekit.py --dataset datasets/igor --encoders $encoders --out runs/igor-standard --phrase "Игорь" --steps 1200 --threads 6 --checkpoint-every 150 --near-miss-count 12 --party-probability 0.15 --label-delay-ms 100 --close-negative-pattern '\b(?:игор[яюеё][а-яё]*)\b' --extra-close-negative-copies 2
+python scripts/wakeword_eval_livekit.py --dataset datasets/igor --encoders $encoders --out runs/igor-standard --name igor-standard --score-threshold 0.575
+```
+
+Distill the Standard checkpoint into a Micro detector. A second pass starts from the best Micro checkpoint and reduces the distillation weight. Compare checkpoints by recall at the 1% validation false-alarm clip budget, breaking ties by validation average precision. The training script includes the initial checkpoint in that comparison.
+
+```powershell
+$corpusArgs = @("--dataset", "datasets/igor", "--encoders", $encoders)
+$trainArgs = @("--phrase", "Игорь", "--tier", "micro", "--teacher", "runs/igor-standard/selected.pt",
+    "--checkpoint-every", "100", "--near-miss-count", "12", "--party-probability", "0.15",
+    "--label-delay-ms", "100", "--close-negative-pattern", '\b(?:игор[яюеё][а-яё]*)\b',
+    "--extra-close-negative-copies", "2")
+python scripts/wakeword_train_livekit.py @corpusArgs @trainArgs --out runs/igor-micro --distillation-weight 0.75 --steps 1000 --threads 6
+$micro = "runs/igor-micro-refined"
+python scripts/wakeword_train_livekit.py @corpusArgs @trainArgs --out $micro --init-checkpoint runs/igor-micro/selected.pt --distillation-weight 0.25 --seed 43 --steps 900 --threads 5
+python scripts/wakeword_eval_livekit.py @corpusArgs --out $micro --tier micro --name igor --score-threshold 0.575
+python scripts/wakeword_quantize_livekit.py @corpusArgs --out $micro --name igor
+```
+
 ### Expanded «Егор» settings
 
 The expanded run uses the original corpus for the held-out test and an expanded corpus for training and validation. The extra training supervision extends the positive label by 120 ms and oversamples the closest negative utterances. Evaluation uses the original annotations.
